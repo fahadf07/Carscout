@@ -37,6 +37,14 @@ Open http://localhost:5173. The API runs on http://localhost:3001.
 To run them separately, use `npm run dev` inside `backend/` and inside `frontend/`.
 Without a key, everything except the chat works. Restart the backend after editing `.env`.
 
+## Deploy to Render
+
+1. Push this folder to a GitHub repository, with `render.yaml` at the top level. Never commit `.env`.
+2. In Render, choose **New > Blueprint**, connect the repository, and enter your Gemini key as `LLM_API_KEY`.
+
+Manual alternative (**New > Web Service**): build `npm run build`, start `npm start`, environment variables `NODE_VERSION=22`, `LLM_PROVIDER=gemini`, `LLM_API_KEY`.
+Free services sleep after 15 idle minutes. Ollama does not work on Render's free plan.
+
 ## Folder structure
 
     carscout/

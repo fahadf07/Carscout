@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
@@ -8,6 +10,8 @@ import { runAgent } from './ai/agent.js';
 import { llmConfig } from './ai/config.js';
 
 export const app = express();
+// Render sits in front of the app, so read the visitor's address from its proxy header.
+if (process.env.RENDER) app.set('trust proxy', 1);
 app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '100kb' }));
 
@@ -71,6 +75,10 @@ app.post('/api/chat', chatLimit, async (req, res) => {
 });
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+// In production one server hosts both the API and the built website.
+const site = fileURLToPath(new URL('../frontend/dist', import.meta.url));
+if (existsSync(site)) app.use(express.static(site));
+
 app.use((error, req, res, next) => {
   console.error(error);
   res.status(error.status ?? 500).json({ error: 'Request failed' });
